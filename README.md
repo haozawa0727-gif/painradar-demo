@@ -61,3 +61,13 @@ GitHub Pagesのビルド完了後、公開URLでデモ表示を確認しまし�
 - 元の `haozawa0727-gif/haru_auto` リポジトリはPrivateのままです。
 - この専用リポジトリだけをPublicにしています。
 - 有料サービスを使っていません。
+
+
+## SNS運用状況 — 2026-12-19
+
+- 2026-12-20 10:30 JST: Instagram + TikTok予約（自動公開）
+- 2026-12-20 10:30 JST: Facebook予約（自動公開）
+- 2026-12-23 19:30 JST: Instagram + Facebook + TikTok予約（自動公開）
+- Metricoolから予約を再取得し、日時・対象ネットワーク・Pending状態を確認。実際の公開結果は投稿日時後に確認する。
+- 公開HTML文字列検査で、個人識別子・個人メール・API key/token/passwordの該当文字列なしを確認。
+- 実機スマートフォンQAと予約投稿後7日間の反応集計は未実施。
