@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PainRadar｜アイデア探索デモ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Inter + Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgLight: '#F7F8FA',
+            surface: '#FFFFFF',
+            ink: '#111827',
+            sub: '#6B7280',
+            accent: '#F97316',
+            accentDark: '#EA580C',
+            accentSoft: '#FFF7ED',
+            line: '#E5E7EB',
+          },
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans JP"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #F7F8FA;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 物理的なプレス感（スプリング・沈み込み演出） */
+    .tap-btn {
+      position: relative;
+      overflow: hidden;
+      transform: translateY(0) scale(1);
+      transition:
+        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+      will-change: transform, box-shadow;
+      touch-action: manipulation;
+    }
+    .tap-btn:active {
+      transform: translateY(2px) scale(0.95);
+    }
+
+    /* プライマリボタンの立体シャドウ */
+    .btn-primary {
+      box-shadow: 0 10px 24px -8px rgba(249, 115, 22, 0.45), 0 3px 0 0 #EA580C;
+    }
+    .btn-primary:active {
+      box-shadow: 0 3px 10px -4px rgba(249, 115, 22, 0.4), 0 0px 0 0 #EA580C;
+    }
+
+    /* サブボタン・チップの立体シャドウ */
+    .btn-soft {
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04), 0 2px 0 0 #E5E7EB;
+    }
+    .btn-soft:active {
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05), 0 0px 0 0 #E5E7EB;
+    }
+
+    /* 選択中チップ */
+    .chip-active {
+      background-color: #FFF7ED !important;
+      border-color: #F97316 !important;
+      color: #EA580C !important;
+      box-shadow: 0 4px 12px -4px rgba(249, 115, 22, 0.25), 0 2px 0 0 #FDBA74 !important;
+    }
+
+    /* タップ時の波紋（リップル） */
+    .ripple-effect {
+      position: absolute;
+      border-radius: 9999px;
+      transform: scale(0);
+      animation: ripple 0.55s ease-out;
+      background-color: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+    .ripple-dark {
+      background-color: rgba(249, 115, 22, 0.16);
+    }
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* ページ切り替えアニメーション */
+    .page-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .page-view.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-orange-100 selection:text-orange-900">
+  <!-- スマホ縦長・ショート動画撮影に最適な中央コンテナ -->
+  <main class="mx-auto w-full max-w-md min-h-screen flex flex-col">
+
+    <!-- ===================================================== -->
+    <!-- ページ1：トップ・入力専用画面（100vh 中央配置） -->
+    <!-- ===================================================== -->
+    <section id="page1" class="page-view active min-h-screen w-full flex-col items-center justify-center px-6">
+      <h1 class="text-center text-3xl font-black tracking-tight text-ink leading-snug mb-9">
+        どんなジャンルのアプリ案を探しますか？
+      </h1>
+
+      <div class="w-full space-y-5">
+        <!-- 大きなテキスト入力欄 -->
+        <input
+          id="topicInput"
+          type="text"
+          placeholder="例：ダイエット、恋愛、健康…"
+          class="w-full rounded-2xl border-2 border-line bg-surface px-5 py-4 text-center text-xl font-bold text-ink placeholder-sub/50 shadow-sm outline-none transition focus:border-accent focus:ring-4 focus:ring-orange-100"
+          autocomplete="off"
+        />
+
+        <!-- 例ボタン（4つ） -->
+        <div class="grid grid-cols-4 gap-2.5">
+          <button
+            type="button"
+            data-genre="ダイエット"
+            class="genre-btn tap-btn btn-soft rounded-xl border border-line bg-surface py-3 text-sm font-bold text-ink cursor-pointer"
+            data-ripple="dark"
+          >
+            ダイエット
+          </button>
+          <button
+            type="button"
+            data-genre="恋愛"
+            class="genre-btn tap-btn btn-soft rounded-xl border border-line bg-surface py-3 text-sm font-bold text-ink cursor-pointer"
+            data-ripple="dark"
+          >
+            恋愛
+          </button>
+          <button
+            type="button"
+            data-genre="健康"
+            class="genre-btn tap-btn btn-soft rounded-xl border border-line bg-surface py-3 text-sm font-bold text-ink cursor-pointer"
+            data-ripple="dark"
+          >
+            健康
+          </button>
+          <button
+            type="button"
+            data-genre="副業"
+            class="genre-btn tap-btn btn-soft rounded-xl border border-line bg-surface py-3 text-sm font-bold text-ink cursor-pointer"
+            data-ripple="dark"
+          >
+            副業
+          </button>
+        </div>
+
+        <!-- 大きなプライマリボタン -->
+        <button
+          id="goBtn"
+          type="button"
+          class="tap-btn btn-primary w-full rounded-2xl bg-accent py-4 text-lg font-extrabold text-white cursor-pointer"
+        >
+          案を見る →
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ローディング画面（0.3秒） -->
+    <!-- ===================================================== -->
+    <section id="loadingPage" class="page-view min-h-screen w-full flex-col items-center justify-center px-6 text-center">
+      <div class="h-11 w-11 animate-spin rounded-full border-4 border-orange-100 border-t-accent mb-5"></div>
+      <p class="text-lg font-bold text-ink">探しています…</p>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ページ2〜4：1画面1案 表示画面 -->
+    <!-- ===================================================== -->
+    <section id="ideaPage" class="page-view min-h-screen w-full flex-col justify-between px-5 py-6">
+      <!-- 上部：コンパクトな戻るボタンと現在位置 -->
+      <header class="flex items-center justify-between gap-3 mb-6">
+        <button
+          id="reselectBtn"
+          type="button"
+          class="tap-btn btn-soft rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-sub hover:text-ink cursor-pointer"
+          data-ripple="dark"
+        >
+          ← ジャンルを変える
+        </button>
+        <span id="stepBadge" class="rounded-full bg-surface border border-line px-3.5 py-1 text-sm font-extrabold text-ink shadow-sm">
+          1 / 3
+        </span>
+      </header>
+
+      <!-- 中央：3ブロックだけを大きく配置 -->
+      <div class="flex-1 flex flex-col justify-center gap-6">
+        <!-- ブロック1：生の声 -->
+        <div class="rounded-3xl bg-surface p-6 shadow-sm border border-line/80">
+          <div class="text-xl font-black text-ink mb-3 tracking-tight">
+            悩みのサンプル（仮説）
+          </div>
+          <p id="ideaVoice" class="text-xl font-bold leading-relaxed text-ink">
+            「…」
+          </p>
+        </div>
+
+        <!-- ブロック2：アプリの案 -->
+        <div class="rounded-3xl bg-surface p-6 shadow-sm border border-line/80">
+          <div class="text-xl font-black text-accent mb-3 tracking-tight">
+            アプリの案
+          </div>
+          <h2 id="ideaTitle" class="text-lg font-extrabold text-ink leading-snug">
+            タイトル
+          </h2>
+          <p id="ideaDesc" class="mt-2.5 text-base font-medium leading-relaxed text-sub">
+            説明文
+          </p>
+        </div>
+
+        <!-- ブロック3：想定金額 -->
+        <div class="flex items-center justify-between rounded-2xl bg-accentSoft px-6 py-4 border border-orange-200/70">
+          <span class="text-base font-bold text-sub">仮価格</span>
+          <span id="ideaPrice" class="text-xl font-black text-accentDark">買い切り 500円</span>
+        </div>
+      </div>
+
+      <!-- 下部アクション -->
+      <footer class="mt-8 space-y-3">
+        <button
+          id="nextBtn"
+          type="button"
+          class="tap-btn btn-primary w-full rounded-2xl bg-accent py-4 text-lg font-extrabold text-white cursor-pointer"
+        >
+          次の案を見る →
+        </button>
+
+        <button
+          id="openModalBtn"
+          type="button"
+          class="tap-btn btn-soft w-full rounded-2xl border border-line bg-surface py-3.5 text-sm font-bold text-sub hover:text-ink cursor-pointer"
+          data-ripple="dark"
+        >
+          お金にする方法・作り方を見る（有料）
+        </button>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ===================================================== -->
+  <!-- 先行案内モーダル -->
+  <!-- ===================================================== -->
+  <div
+    id="modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-5 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="w-full max-w-sm rounded-3xl bg-surface p-6 shadow-2xl border border-line">
+      <h3 id="modalTitle" class="text-xl font-black text-ink">
+        デモ機能について
+      </h3>
+      <p class="mt-2 text-sm leading-relaxed text-sub">
+        この試作品では連絡先を送信・保存しません。入力欄はデモ用です。
+      </p>
+
+      <div class="mt-5">
+        <input
+          id="contactInput"
+          type="text"
+          placeholder="デモでは入力不要です"
+          class="w-full rounded-xl border-2 border-line bg-bgLight px-4 py-3 text-sm font-medium text-ink placeholder-sub/60 outline-none transition focus:border-accent focus:bg-surface"
+        />
+        <p id="errorMsg" class="mt-2 hidden text-xs font-bold text-red-500">
+          このデモでは登録・送信はできません。
+        </p>
+      </div>
+
+      <div class="mt-5 flex items-center gap-2.5">
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="tap-btn btn-soft flex-1 rounded-xl border border-line bg-surface py-3 text-sm font-bold text-sub cursor-pointer"
+          data-ripple="dark"
+        >
+          閉じる
+        </button>
+        <button
+          id="submitBtn"
+          type="button"
+          class="tap-btn btn-primary flex-1 rounded-xl bg-accent py-3 text-sm font-extrabold text-white cursor-pointer"
+        >
+          デモ確認
+        </button>
+      </div>
+
+      <div
+        id="doneMsg"
+        class="mt-4 hidden rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-bold text-emerald-700 text-center"
+      >
+        デモ表示です。入力内容は送信・保存されていません。
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // サンプルデータ（生の声・アプリの案・想定金額）
+    const DATA = {
+      "ダイエット": [
+        {
+          voice: "「食べたものを毎回アプリに入れるの、3日で面倒になってやめちゃう…」",
+          title: "1タップ「明日どうするか」リセット",
+          desc: "細かい入力を全部なくし、食べすぎた日だけボタンを押すと『明日の1食でチャラにする方法』を1行で教えてくれます。",
+          price: "買い切り 500円"
+        },
+        {
+          voice: "「体重計で昨日より+0.8kgって見るたびに萎えて、結局やる気がゼロになる」",
+          title: "安心トレンド表示アプリ",
+          desc: "むくみなどの一時的な増減を隠し、7日間の流れだけを見て『気にしなくて大丈夫』と安心させてくれる記録帳です。",
+          price: "月額 300円"
+        },
+        {
+          voice: "「ジムの会費だけ払って全然行ってない。着替えて家を出るまでが一番つらい」",
+          title: "5分できたらOKタイマー",
+          desc: "ジムに行けない日は家で5分ストレッチするだけで『今日の目標達成』と認めてくれて、罪悪感を消してくれます。",
+          price: "買い切り 780円"
+        }
+      ],
+      "恋愛": [
+        {
+          voice: "「既読スルー3日目の相手に送る文面、毎回友達に相談するのもしんどい」",
+          title: "そのまま送れる返信チェッカー",
+          desc: "送る予定の文面を貼るだけで『重く見えないか』『今すぐ送っていいか』を3秒で判定して直してくれます。",
+          price: "買い切り 500円"
+        },
+        {
+          voice: "「褒めてるフリして毎回マウント取ってくる人、距離を置くべきか悩む」",
+          title: "人間関係のモヤモヤ整理帳",
+          desc: "気になった一言をメモしていくと、相手と適切な距離を置くタイミングや角が立たない断り方を提案します。",
+          price: "買い切り 480円"
+        },
+        {
+          voice: "「初デートで選んだ店がうるさすぎて全然話せなかった。高評価を信じたのに…」",
+          title: "デートで失敗しないお店メモ",
+          desc: "評価の数字ではなく『声が通りやすいか』『席が狭くないか』など、会話に大事な点だけを事前に確認できます。",
+          price: "買い切り 500円"
+        }
+      ],
+      "健康": [
+        {
+          voice: "「疲れ取りたくてサプリを色々買ったけど、いつ飲めばいいか分からず放置してる」",
+          title: "手持ちサプリの1枚メモ",
+          desc: "家にあるサプリ名を選ぶだけで、朝・夜に飲む組み合わせと重複している成分を1画面にスッキリまとめます。",
+          price: "買い切り 500円"
+        },
+        {
+          voice: "「毎朝時計に『睡眠スコア58点』ってダメ出しされて、逆に気分が落ち込む」",
+          title: "今日の省エネモード案内",
+          desc: "細かい点数を隠して、『今日はカフェインを早めに切り上げる』など無理のない1つの行動だけを優しく提案します。",
+          price: "買い切り 400円"
+        },
+        {
+          voice: "「健康診断の紙にC判定って書いてあったけど、病院に行くべきか毎年迷って終わる」",
+          title: "健診結果の3秒チェッカー",
+          desc: "気になる数値を入れると、生活で気をつけるべき優先順TOP3と、受診するときに聞く質問リストを作ってくれます。",
+          price: "買い切り 600円"
+        }
+      ],
+      "副業": [
+        {
+          voice: "「毎日SNSに投稿してるけどネタ切れでつらい。調べるだけで休日が終わってしまう」",
+          title: "みんなの悩みからネタ出し",
+          desc: "ジャンルを入れるだけで、よく見かけるリアルな悩みと『そのまま投稿の1行目に使える言葉』を並べてくれます。",
+          price: "月額 980円"
+        },
+        {
+          voice: "「確定申告のたびにレシートの山で止まる。これって何費か毎回調べるのが大変」",
+          title: "レシートの経費メモ帳",
+          desc: "買ったものを一言入れるだけで、当てはまりそうな科目の候補とメモの書き方をその場で教えてくれます。",
+          price: "買い切り 980円"
+        },
+        {
+          voice: "「頑張って記事やサービスを出したのに全然売れない。何がダメなのか分からない」",
+          title: "タイトルの3行チェック",
+          desc: "見出しと冒頭の文を貼ると『誰の悩みか伝わるか』『開きたくなるか』を分かりやすく添削してくれます。",
+          price: "買い切り 500円"
+        }
+      ]
+    };
+
+    // 自由入力用の汎用3案
+    function buildFallbackIdeas(genre) {
+      return [
+        {
+          voice: `「${genre}のことを毎回ネットで調べるけど、情報が多すぎて結局どれを信じればいいか分からない」`,
+          title: `${genre}の「これだけ選べばOK」診断`,
+          desc: "長い比較記事を読まなくても、3つの質問に答えるだけで今の自分に合う1つの答えをすぐに出してくれます。",
+          price: "買い切り 500円"
+        },
+        {
+          voice: `「${genre}のアプリ、最初はやる気があるのに登録や入力が面倒で3日で使わなくなる」`,
+          title: `${genre}の1タップ記録帳`,
+          desc: "細かい入力欄を全部なくして、ボタンを押すだけで進んだ実感が持てるシンプルな続行ツールです。",
+          price: "買い切り 400円"
+        },
+        {
+          voice: `「${genre}で失敗したくないのに、口コミは良いことばかり書いてあって本音が見えない」`,
+          title: `${genre}の「先に知っておきたい」注意点`,
+          desc: "よくある失敗例や、始める前に確認しておきたいポイントだけを3行で分かりやすく確認できます。",
+          price: "買い切り 600円"
+        }
+      ];
+    }
+
+    // 状態管理
+    let currentIdeas = [];
+    let currentIndex = 0;
+
+    // DOM要素
+    const page1 = document.getElementById("page1");
+    const loadingPage = document.getElementById("loadingPage");
+    const ideaPage = document.getElementById("ideaPage");
+    const topicInput = document.getElementById("topicInput");
+    const goBtn = document.getElementById("goBtn");
+    const reselectBtn = document.getElementById("reselectBtn");
+
+    const stepBadge = document.getElementById("stepBadge");
+    const ideaVoice = document.getElementById("ideaVoice");
+    const ideaTitle = document.getElementById("ideaTitle");
+    const ideaDesc = document.getElementById("ideaDesc");
+    const ideaPrice = document.getElementById("ideaPrice");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const modal = document.getElementById("modal");
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const contactInput = document.getElementById("contactInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const doneMsg = document.getElementById("doneMsg");
+
+    // すべての .tap-btn にリップル（波紋）演出を付与
+    document.querySelectorAll(".tap-btn").forEach(btn => {
+      btn.addEventListener("pointerdown", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement("span");
+        ripple.className = btn.dataset.ripple === "dark" ? "ripple-effect ripple-dark" : "ripple-effect";
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 550);
+      });
+    });
+
+    // ページ切り替え
+    function switchPage(targetEl) {
+      [page1, loadingPage, ideaPage].forEach(el => {
+        el.classList.remove("active");
+      });
+      void targetEl.offsetWidth;
+      targetEl.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    // 案の描画
+    function renderIdea(index) {
+      const item = currentIdeas[index];
+      const total = currentIdeas.length;
+
+      stepBadge.textContent = `${index + 1} / ${total}`;
+      ideaVoice.textContent = `【仮説サンプル】${item.voice}`;
+      ideaTitle.textContent = item.title;
+      ideaDesc.textContent = item.desc;
+      ideaPrice.textContent = item.price;
+
+      if (index < total - 1) {
+        nextBtn.textContent = "次の案を見る →";
+      } else {
+        nextBtn.textContent = "最初に戻る";
+      }
+    }
+
+    // 例ボタンの選択状態
+    function syncGenreButtons(val) {
+      document.querySelectorAll(".genre-btn").forEach(btn => {
+        btn.classList.toggle("chip-active", btn.dataset.genre === val);
+      });
+    }
+
+    document.querySelectorAll(".genre-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = btn.dataset.genre;
+        topicInput.value = g;
+        syncGenreButtons(g);
+      });
+    });
+
+    topicInput.addEventListener("input", () => {
+      syncGenreButtons(topicInput.value.trim());
+    });
+
+    // ページ1 → 0.3秒ローディング → ページ2（案1）
+    function handleStart() {
+      const genre = topicInput.value.trim() || "ダイエット";
+      currentIdeas = DATA[genre] ? DATA[genre] : buildFallbackIdeas(genre);
+      currentIndex = 0;
+
+      switchPage(loadingPage);
+      setTimeout(() => {
+        renderIdea(currentIndex);
+        switchPage(ideaPage);
+      }, 300);
+    }
+
+    goBtn.addEventListener("click", handleStart);
+    topicInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleStart();
+    });
+
+    // ジャンルを変える
+    reselectBtn.addEventListener("click", () => {
+      switchPage(page1);
+    });
+
+    // 次の案を見る / 最初に戻る
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < currentIdeas.length - 1) {
+        currentIndex += 1;
+        renderIdea(currentIndex);
+        switchPage(ideaPage);
+      } else {
+        switchPage(page1);
+      }
+    });
+
+    // モーダル制御
+    function openModal() {
+      doneMsg.classList.add("hidden");
+      errorMsg.classList.add("hidden");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    openModalBtn.addEventListener("click", openModal);
+    closeModalBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    submitBtn.addEventListener("click", () => {
+      const val = contactInput.value.trim();
+      if (!val) {
+        errorMsg.classList.remove("hidden");
+        doneMsg.classList.add("hidden");
+        return;
+      }
+      errorMsg.classList.add("hidden");
+      doneMsg.classList.remove("hidden");
+      contactInput.value = "";
+    });
+  </script>
+</body>
+</html>
