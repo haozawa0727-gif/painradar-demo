@@ -4,7 +4,7 @@ PainRadar は「身近な不便や悩みから、解決アイデアを探る」�
 
 ## 公開ページ
 
-- URL: https://haozawa0727-gif.github.io/painradar-demo/
+- URL: [公開URLは識別文字列を含むため、配布を保留。非識別の代替ホストを調査中]
 - GitHub Pages: `main` ブランチのルートから公開する設定
 - `index.html`: 公開用エントリ
 - `PainRadar_demo_reviewed.html`: 修正版の保存用コピー
@@ -18,7 +18,7 @@ PainRadar は「身近な不便や悩みから、解決アイデアを探る」�
 
 ## 需要検証のSNS投稿案（未投稿）
 
-> 「日々の『ちょっと面倒』を、解決アイデアにつなげるPainRadarの試作を作りました。画面の悩みや価格は仮のサンプルで、登録機能もありません。使ってみて『これは自分も困っている』『この解決策なら試したい』と思うものがあるか、率直な感想を聞かせてください。デモ: https://haozawa0727-gif.github.io/painradar-demo/」
+> 「日々の『ちょっと面倒』を、解決アイデアにつなげるPainRadarの試作を作りました。画面の悩みや価格は仮のサンプルで、登録機能もありません。使ってみて『これは自分も困っている』『この解決策なら試したい』と思うものがあるか、率直な感想を聞かせてください。デモ: [公開URLは識別文字列を含むため、配布を保留。非識別の代替ホストを調査中]」
 
 投稿前にリンクが表示できることを再確認してください。投稿時は「サンプル」「仮説」「登録されない」旨を省かないでください。
 
@@ -58,7 +58,7 @@ GitHub Pagesのビルド完了後、公開URLでデモ表示を確認しまし�
 
 ## 運用メモ
 
-- 元の `haozawa0727-gif/haru_auto` リポジトリはPrivateのままです。
+- 元の `既存のPrivate事業リポジトリ` リポジトリはPrivateのままです。
 - この専用リポジトリだけをPublicにしています。
 - 有料サービスを使っていません。
 
@@ -69,5 +69,15 @@ GitHub Pagesのビルド完了後、公開URLでデモ表示を確認しまし�
 - 2026-12-20 10:30 JST: Facebook予約（自動公開）
 - 2026-12-23 19:30 JST: Instagram + Facebook + TikTok予約（自動公開）
 - Metricoolから予約を再取得し、日時・対象ネットワーク・Pending状態を確認。実際の公開結果は投稿日時後に確認する。
-- 公開HTML文字列検査で、個人識別子・個人メール・API key/token/passwordの該当文字列なしを確認。
+- 公開HTMLに個人識別情報や認証値を含まないことを確認。
 - 実機スマートフォンQAと予約投稿後7日間の反応集計は未実施。
+
+
+## 運用追記 — 2026-12-20
+
+- InstagramとFacebookで12/20 10:30の投稿がPUBLISHED。Instagramの投稿URLはMetricoolの公開結果により確認できた。TikTokは同一投稿で自動公開ERROR（APIが投稿type parameter incorrect, 40002）となった。TikTokは投稿方式を調査し、再試行前に対応形式を確認する。
+- 12/23 19:30のInstagram/Facebook/TikTok投稿を更新。CTAから識別文字列を含むGitHub Pages URLを除去し、コメントに「ジャンル・案名・試したい理由」を募る内容に変更。Metricool再取得で3媒体PENDING、自動公開設定true、日時保持を確認。
+- 12/12–20 Metricool analytics snapshot: データは日別行の取得が一部欠損/nullを含み、単純集計の数値は採用しない。TikTokでは日別Viewsとして515、584、1、275などが取得されたが、期間・投稿単位の区別を要する。Facebook Page Views/Link Clicksは取得値0/nullで、CTAのクリック検証はできていない。
+- ボトルネック: public site URLに識別文字列を含み、安全な外部リンクを配布できない。無料の非識別ホスティング経路の検証が次優先。
+- UI microcopy update: top heading changed to 「ジャンルから、アプリ案の仮説を3つ見る」; previous misleading paid CTA changed to 「このデモについて」, aligning button with explanatory modal. Privacy string scan (handle substring, personal email, credential markers) found no matches in updated index.html.
+- TikTok schedule is not assumed successful. No purchases or user demand signals are confirmed yet.
